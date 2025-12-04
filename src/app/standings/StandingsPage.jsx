@@ -63,12 +63,12 @@ export default function StandingsPage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="mx-auto text-3xl font-bold">League Standings</h1>
         <div className="flex items-center gap-2">
-          <label htmlFor="season" className="text-sm text-gray-600">Season:</label>
+          <label htmlFor="season" className="text-sm text-white">Season:</label>
           <select
             id="season"
             value={season}
             onChange={(e) => setSeason(Number(e.target.value))}
-            className="border rounded-md px-2 py-1 text-sm"
+            className="border bg-amber-950 rounded-md px-2 py-1 text-sm"
           >
             <option value={2023}>2023</option>
             <option value={2022}>2022</option>
@@ -98,7 +98,7 @@ export default function StandingsPage() {
           </thead>
           <tbody>
             {standings.map((team) => (
-              <tr key={team.team.id} className="border-b border-gray-200">
+              <tr key={team.team.id} className="border-b bg-amber-500 border-gray-200">
                 <td className="px-4 py-2">{team.rank}</td>
                 <td className="px-4 py-2 flex items-center gap-2">
                   <img src={team.team.logo} alt={team.team.name} className="w-6 h-6" />
