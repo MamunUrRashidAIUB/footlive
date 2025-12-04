@@ -6,13 +6,58 @@ export default function StandingsPage() {
   const [season, setSeason] = useState(2023);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [leagues, setLeagues] = useState([]);
+  const [selectedLeague, setSelectedLeague] = useState(null);
+  const [leaguesLoading, setLeaguesLoading] = useState(false);
+  const [leaguesError, setLeaguesError] = useState(null);
 
+  // Fetch leagues for the selected season
+  useEffect(() => {
+    async function fetchLeagues() {
+      setLeaguesLoading(true);
+      setLeaguesError(null);
+      try {
+        const res = await fetch(`/api/leagues?season=${season}`);
+        if (!res.ok) {
+          const msg = `/api/leagues returned ${res.status}`;
+          console.error(msg);
+          setLeaguesError(msg);
+          setLeagues([]);
+          return;
+        }
+
+        const data = await res.json();
+        const list = (data?.response || []).map((item) => ({
+          id: item.league?.id,
+          name: item.league?.name,
+          country: item.country?.name,
+        })).filter(Boolean);
+
+        setLeagues(list);
+
+        // default selectedLeague: prefer Premier League (39) if present, otherwise first
+        const hasPremier = list.find((l) => String(l.id) === "39");
+        setSelectedLeague(hasPremier ? String(39) : (list[0] ? String(list[0].id) : null));
+      } catch (err) {
+        console.error("Failed to fetch leagues:", err);
+        setLeaguesError(err.message || String(err));
+        setLeagues([]);
+      } finally {
+        setLeaguesLoading(false);
+      }
+    }
+
+    fetchLeagues();
+  }, [season]);
+
+  // Fetch standings when season or selectedLeague changes
   useEffect(() => {
     async function fetchData() {
+      if (!selectedLeague) return;
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/standings?season=${season}`);
+        const res = await fetch(`/api/standings?season=${season}&league=${selectedLeague}`);
         if (!res.ok) {
           const msg = `/api/standings returned ${res.status}`;
           console.error(msg);
@@ -56,24 +101,46 @@ export default function StandingsPage() {
     }
 
     fetchData();
-  }, [season]);
+  }, [season, selectedLeague]);
 
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="mx-auto text-3xl font-bold">League Standings</h1>
-        <div className="flex items-center gap-2">
-          <label htmlFor="season" className="text-sm text-white">Season:</label>
-          <select
-            id="season"
-            value={season}
-            onChange={(e) => setSeason(Number(e.target.value))}
-            className="border bg-amber-950 rounded-md px-2 py-1 text-sm"
-          >
-            <option value={2023}>2023</option>
-            <option value={2022}>2022</option>
-            <option value={2021}>2021</option>
-          </select>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label htmlFor="season" className="text-sm text-white">Season:</label>
+            <select
+              id="season"
+              value={season}
+              onChange={(e) => setSeason(Number(e.target.value))}
+              className="border bg-amber-950 rounded-md px-2 py-1 text-sm"
+            >
+              <option value={2023}>2023</option>
+              <option value={2022}>2022</option>
+              <option value={2021}>2021</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="league" className="text-sm text-white">League:</label>
+            <select
+              id="league"
+              value={selectedLeague || ''}
+              onChange={(e) => setSelectedLeague(e.target.value)}
+              className="border bg-amber-950 rounded-md px-2 py-1 text-sm"
+            >
+              {leaguesLoading ? (
+                <option>Loading...</option>
+              ) : leaguesError ? (
+                <option>{leaguesError}</option>
+              ) : (
+                leagues.map((l) => (
+                  <option key={l.id} value={l.id}>{l.name} {l.country ? `— ${l.country}` : ''}</option>
+                ))
+              )}
+            </select>
+          </div>
         </div>
       </div>
 
