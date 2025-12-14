@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# FootLive
 
-## Getting Started
+Full‑stack Next.js app that displays football league standings and curated news. The frontend (React + Tailwind) lives alongside backend route handlers that proxy the external API‑Football service.
 
-First, run the development server:
+> Status: Ongoing work. Not yet production‑ready. See Roadmap below.
+
+## Tech Stack
+
+- Next.js 16 (`app/` router)
+- React 19
+- Tailwind CSS 4
+- ESLint 9 with Next Core Web Vitals
+
+## Project Structure
+
+```
+footlive/
+├─ public/
+│  └─ images/
+├─ src/
+│  └─ app/
+│     ├─ globals.css
+│     ├─ layout.js
+│     ├─ page.js                 # Home → renders Standings
+│     ├─ componets/              # Nav component (to be renamed → components)
+│     │  └─ Nav.jsx
+│     ├─ news/
+│     │  └─ page.jsx             # News listing (server component)
+│     ├─ standings/
+│     │  └─ StandingsPage.jsx    # Standings (client component)
+│     └─ api/                    # Backend route handlers
+│        ├─ route.js             # Basic proxy to API-Football
+│        ├─ leagues/route.js     # Leagues by season
+│        ├─ news/route.js        # News feed
+│        └─ standings/route.js   # Standings by league+season
+├─ next.config.mjs
+├─ eslint.config.mjs
+├─ package.json
+└─ README.md
+```
+
+## Features
+
+- Live league standings by season and league
+- Football news page with incremental revalidation
+- Simple navigation header
+- Full‑stack in one repo (frontend + backend APIs)
+
+## Environment Variables
+
+Create a `.env.local` file in the project root:
+
+```
+# Required: API‑Football (RapidAPI) key
+API_FOOTBALL_KEY=your_api_key_here
+
+# Optional: Used by the News page to compute base URL
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+# On Vercel this may be set automatically
+VERCEL_URL=your-deployment.vercel.app
+```
+
+## Local Development
+
+1) Install dependencies
+
+```bash
+npm install
+```
+
+2) Run the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in the browser.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## API Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All routes live under `/src/app/api/` and are handled by Next.js Route Handlers.
 
-## Learn More
+- `GET /api/leagues?season=2023` → list of leagues for a season
+- `GET /api/standings?league=39&season=2023` → standings for league+season
+- `GET /api/news` → news feed used by the News page
+- `GET /api` → basic proxy to API‑Football (currently uses hardcoded league/season)
 
-To learn more about Next.js, take a look at the following resources:
+> Note: This project currently uses API‑Football (via RapidAPI). Ensure your plan supports the endpoints you call.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Pages & Components
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Home: renders Standings from [src/app/page.js](src/app/page.js)
+- Standings (client component): [src/app/standings/StandingsPage.jsx](src/app/standings/StandingsPage.jsx)
+- News (server component): [src/app/news/page.jsx](src/app/news/page.jsx)
+- Navigation: [src/app/componets/Nav.jsx](src/app/componets/Nav.jsx)
 
-## Deploy on Vercel
+## Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run dev` → start dev server
+- `npm run build` → production build
+- `npm run start` → start production server
+- `npm run lint` → run ESLint
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+- Recommended: Vercel
+- Set environment variables (`API_FOOTBALL_KEY`, and optionally `NEXT_PUBLIC_SITE_URL`)
+- Use `npm run build` then `npm run start` for self‑hosting
+
+## Roadmap / TODO
+
+- Rename `src/app/componets/` → `src/app/components/`
+- Validate and sanitize API query params, add rate limiting
+- Remove hardcoded values in `/src/app/api/route.js`
+- Improve error handling and user messaging in client components
+- Add loading skeletons and better empty states
+- Add caching (ISR/Route Handler caching) and pagination where applicable
+- Add tests (unit for components and route handlers)
+- Add logging/monitoring (e.g., Sentry) and request tracing
+- Consider splitting backend later if multiple clients need the same API
+
+## Contributing
+
+Issues and PRs are welcome. Please run `npm run lint` before committing and keep changes focused.
+
+## License
+
+No license specified yet. Copyright belongs to the project owner.
